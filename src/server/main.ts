@@ -2,7 +2,7 @@
 /**
  * Pi Pocket server. Run it through `bin/pi-pocket.js`, which restarts it when the app asks to (exit code 75).
  *
- *   node bin/pi-pocket.js [--host 127.0.0.1] [--port 8787 | --socket PATH] [--cwd DIR] [--data DIR] [--worktrees DIR] [--rotate-token]
+ *   node bin/pi-pocket.js [--host 127.0.0.1] [--port 8787 | --socket PATH] [--browser-url URL] [--cwd DIR] [--data DIR] [--worktrees DIR] [--rotate-token]
  *
  * Under the launcher (PI_POCKET_LAUNCHER=1 with an IPC channel) the server reports `ready` instead of printing its
  * sign-in links, and takes `access` messages that say how other devices reach it (a tunnel's public URL).
@@ -46,6 +46,7 @@ function parseArgs(argv: string[]) {
         cwd: process.cwd(),
         data: dataDir(),
         worktreesDir: envWorktrees ? resolve(envWorktrees) : undefined,
+        browserUrl: process.env.PI_POCKET_BROWSER_URL,
         rotateToken: false,
         keepAliveSeconds: Number(process.env.PI_POCKET_KEEPALIVE_SECONDS?.trim() || 5),
     };
@@ -84,11 +85,13 @@ function parseArgs(argv: string[]) {
             }
 
             options.worktreesDir = resolve(dir);
+        } else if (arg === "--browser-url") {
+            options.browserUrl = value();
         } else if (arg === "--rotate-token") {
             options.rotateToken = true;
         } else if (arg === "--help" || arg === "-h") {
             console.log(
-                "pi-pocket [--host 127.0.0.1] [--port 8787 | --socket PATH] [--cwd DIR] [--data DIR] [--worktrees DIR] [--rotate-token]",
+                "pi-pocket [--host 127.0.0.1] [--port 8787 | --socket PATH] [--browser-url URL] [--cwd DIR] [--data DIR] [--worktrees DIR] [--rotate-token]",
             );
             process.exit(0);
         } else {
@@ -114,6 +117,10 @@ function parseArgs(argv: string[]) {
 
     if (options.socket === undefined && (!Number.isInteger(options.port) || options.port <= 0)) {
         throw new Error("--port must be a number");
+    }
+
+    if (options.browserUrl !== undefined && options.browserUrl !== "") {
+        process.env.PI_POCKET_BROWSER_URL = options.browserUrl;
     }
 
     return options;

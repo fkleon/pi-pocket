@@ -28,6 +28,8 @@ Usage: pi-pocket [options]
       --socket PATH   Listen on this Unix socket, for a reverse proxy on this machine, instead of an
                       address and an access mode. Its folder must be owned by you or root and writable
                       by no one else (see Remote access in the README)
+      --browser-url URL
+                      A CDP endpoint for the built-in browser, instead of one found here
       --rotate-token  Replace the owner sign-in link, signing out the devices that used it
       --desktop       For the desktop app: this device only (unless --access says otherwise), no menu,
                       no keys, no sign-in link or QR code, and it stops when its input closes. The
@@ -35,7 +37,7 @@ Usage: pi-pocket [options]
   -h, --help          Show this help
 
 Environment: PI_POCKET_ACCESS, PI_POCKET_PORT, PI_POCKET_DIR, PI_POCKET_WORKTREES_DIR,
-PI_POCKET_HOST, PI_POCKET_SOCKET, PI_POCKET_GUARD=off`;
+PI_POCKET_HOST, PI_POCKET_SOCKET, PI_POCKET_BROWSER_URL, PI_POCKET_GUARD=off`;
 
 export interface Options {
     access: AccessMode | undefined;
@@ -46,6 +48,7 @@ export interface Options {
     cwd: string;
     data: string;
     worktreesDir: string | undefined;
+    browserUrl: string | undefined;
     rotateToken: boolean;
     desktop: boolean;
 }
@@ -62,6 +65,7 @@ export function parseArgs(argv: string[]): Options {
         cwd: process.cwd(),
         data: resolve(process.env.PI_POCKET_DIR ?? join(homedir(), ".pi-pocket")),
         worktreesDir: envWorktrees ? resolve(envWorktrees) : undefined,
+        browserUrl: process.env.PI_POCKET_BROWSER_URL || undefined,
         rotateToken: false,
         desktop: false,
     };
@@ -122,6 +126,8 @@ export function parseArgs(argv: string[]): Options {
             }
 
             options.worktreesDir = resolve(dir);
+        } else if (arg === "--browser-url") {
+            options.browserUrl = value();
         } else if (arg === "--rotate-token") {
             options.rotateToken = true;
         } else if (arg === "--desktop") {

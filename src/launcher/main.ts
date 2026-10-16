@@ -616,6 +616,10 @@ function startServer(first: boolean): void {
         ...(options.worktreesDir === undefined ? [] : ["--worktrees", options.worktreesDir]),
     ];
 
+    if (options.browserUrl !== undefined) {
+        args.push("--browser-url", options.browserUrl);
+    }
+
     if (first && options.rotateToken) {
         args.push("--rotate-token");
     }
