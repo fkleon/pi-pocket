@@ -42,6 +42,7 @@ function parseArgs(argv: string[]) {
         socket: process.env.PI_POCKET_SOCKET as string | undefined,
         cwd: process.cwd(),
         data: dataDir(),
+        browserUrl: process.env.PI_POCKET_BROWSER_URL,
         rotateToken: false,
         keepAliveSeconds: Number(process.env.PI_POCKET_KEEPALIVE_SECONDS?.trim() || 5),
     };
@@ -72,11 +73,13 @@ function parseArgs(argv: string[]) {
             options.cwd = resolve(value());
         } else if (arg === "--data") {
             options.data = resolve(value());
+        } else if (arg === "--browser-url") {
+            options.browserUrl = value();
         } else if (arg === "--rotate-token") {
             options.rotateToken = true;
         } else if (arg === "--help" || arg === "-h") {
             console.log(
-                "pi-pocket [--host 127.0.0.1] [--port 8787 | --socket PATH] [--cwd DIR] [--data DIR] [--rotate-token]",
+                "pi-pocket [--host 127.0.0.1] [--port 8787 | --socket PATH] [--browser-url URL] [--cwd DIR] [--data DIR] [--rotate-token]",
             );
             process.exit(0);
         } else {
@@ -102,6 +105,10 @@ function parseArgs(argv: string[]) {
 
     if (options.socket === undefined && (!Number.isInteger(options.port) || options.port <= 0)) {
         throw new Error("--port must be a number");
+    }
+
+    if (options.browserUrl !== undefined && options.browserUrl !== "") {
+        process.env.PI_POCKET_BROWSER_URL = options.browserUrl;
     }
 
     return options;

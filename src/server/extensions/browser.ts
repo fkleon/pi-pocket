@@ -97,16 +97,20 @@ function presetHint(name: ViewportPreset): string {
     return `${name} (${width}×${height})`;
 }
 
-function guide(hasBackground: boolean, backgroundWaiting: boolean): string {
+function guide(hasBackground: boolean, backgroundWaiting: boolean, remote: boolean): string {
     const devServer = hasBackground
         ? `Start a dev server with the background tool${backgroundWaiting ? " (load it with tool_search if waiting)" : ""} (pass quietMinutes: 0 so a quiet server stays up), then navigate to it, and stop it when done.`
         : "Start a dev server in the background before navigating to it, and stop it when done.";
+
+    if (remote) {
+        /** A browser reached over CDP runs apart from Pi Pocket: its network and files are its own, not this machine's. */
+        return `The browser runs apart from this machine: its localhost and files are its own. Reach a dev server by an address this machine can reach (a host name on the network), and do not expect this machine's file paths to open.`;
+    }
 
     return `The browser tool is a real Chromium on this machine. The people in this conversation see its page live in the Browser panel and can use it too: show and test web work there (local dev servers, HTML files on this machine, any site).
 - ${devServer}
 - snapshot gives refs like [e12] for click, type, select, and hover, valid until the next snapshot. screenshot shows the layout; viewport changes the size, for example ${presetHint("desktop")}. After a change, check console for errors.`;
 }
-
 function clip(text: string, max = MAX_TEXT): string {
     return text.length > max
         ? `${text.slice(0, max)}\n… (${text.length - max} more characters)`
@@ -636,7 +640,7 @@ export default function createBrowser(host: PocketHost, web?: ExtensionWeb) {
                     agent.callable.some((tool) => tool.name === "background");
                 const backgroundWaiting = agent.deferred.some((tool) => tool.name === "background");
 
-                return guide(hasBackground, backgroundWaiting);
+                return guide(hasBackground, backgroundWaiting, host.browsers.remote);
             }),
         ],
     });
