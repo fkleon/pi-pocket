@@ -879,7 +879,7 @@ export function BrowserPanel({ leaving = false }) {
         stage = html`<div class="browser-note">
             <${Icon} name="globe" size=${28} />
             <p>
-                No browser found on the server. Install Chromium or Chrome (or set <code>PI_POCKET_BROWSER</code>), then restart.
+                No browser found on the server. Install Chromium or Chrome (or set <code>PI_POCKET_BROWSER</code>), or·<code>PI_POCKET_BROWSER_URL</code>·to·a·DevTools·endpoint, then restart.
             </p>
         </div>`;
     } else if (!open && why) {
