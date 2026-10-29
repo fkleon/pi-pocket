@@ -71,7 +71,7 @@ There's no build step. Run `npm run check` for types and API references, `npm ru
 
 ## Limitations
 
-One server process owns the database. Git worktrees separate files; they are not sandboxes. The built-in browser needs a Chromium-based browser on the host. Pi Pocket has its own extension API; Pi CLI extensions do not run unchanged. [Full limitations](docs/features.md#limitations).
+One server process owns the database. Git worktrees separate files; they are not sandboxes. The built-in browser needs a Chromium-based browser on the host, or a remote CDP endpoint (`PI_POCKET_BROWSER_URL`). Pi Pocket has its own extension API; Pi CLI extensions do not run unchanged. [Full limitations](docs/features.md#limitations).
 
 ## Credits and license
 
