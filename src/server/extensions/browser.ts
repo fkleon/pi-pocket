@@ -111,6 +111,7 @@ function guide(hasBackground: boolean, backgroundWaiting: boolean, remote: boole
 - ${devServer}
 - snapshot gives refs like [e12] for click, type, select, and hover, valid until the next snapshot. screenshot shows the layout; viewport changes the size, for example ${presetHint("desktop")}. After a change, check console for errors.`;
 }
+
 function clip(text: string, max = MAX_TEXT): string {
     return text.length > max
         ? `${text.slice(0, max)}\n… (${text.length - max} more characters)`

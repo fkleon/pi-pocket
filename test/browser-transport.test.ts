@@ -303,6 +303,8 @@ test("a dropped browser is reconnected, and its pages are open again", async () 
             return {
                 connection: new Connection(channel),
                 userAgent: "fake",
+                name: "Chromium",
+                version: "1",
                 exited,
                 stop: () => done(),
             };
